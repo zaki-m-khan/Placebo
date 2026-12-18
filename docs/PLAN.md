@@ -9,7 +9,7 @@
 **Placebo is a Claude Agent SDK agent that does a GTM engineer's weekly loop, plus controlled trials that show which Skills actually make it better at that job.**
 
 - **What it is:** an agent that takes an ICP and a raw account list and does the following: research and score accounts, pick the persona and channel, write outbound that follows a brand and compliance policy, keep the CRM clean, and diagnose the funnel. It runs on a synthetic but realistic B2B market, so every result can be checked.
-- **The question it answers:** *Which Skills make Claude a better GTM engineer, and which are placebo?* That covers Anthropic's own open-source **sales plugin Skills** (37 of them in [`anthropics/knowledge-work-plugins`](https://github.com/anthropics/knowledge-work-plugins/tree/main/sales)), Zaki's own GTM Skills built from what he learned at Quill and Clay, and Mergewise's CRM Skill.
+- **The question it answers:** *Which Skills make Claude a better GTM engineer, and which are placebo?* That covers Anthropic's own open-source **sales plugin Skills** (36 of them in [`anthropics/knowledge-work-plugins`](https://github.com/anthropics/knowledge-work-plugins/tree/main/sales)), Zaki's own GTM Skills built from what he learned at Quill and Clay, and Mergewise's CRM Skill.
 - **Why it isn't "just another eval tool":** the eval is the method, not the product. Generic Skill eval harnesses already exist (section 7). The public benchmarks are about code and dev tooling. Nobody has measured whether sales Skills help with sales work, including the ones Anthropic ships to its customers.
 
 **How it maps to the job posting** ([Associate Applied AI, Rotational Program](https://job-boards.greenhouse.io/anthropic/jobs/5446014008)):
@@ -174,7 +174,7 @@ Mergewise's Skill is needed by day 5. Until then, a stand-in Skill is used.
 
 ## 9. Demo script (3 minutes)
 
-1. **(0:00) The hook.** "Anthropic ships 37 sales Skills for Claude. Do they make it better at sales? Nobody has checked. So I did."
+1. **(0:00) The hook.** "Anthropic ships 36 sales Skills for Claude. Do they make it better at sales? Nobody has checked. So I did."
 2. **(0:20) The agent.** Show the GTM agent working a week in the synthetic market: scoring accounts, researching, drafting emails, cleaning the CRM, diagnosing the funnel.
 3. **(0:50) The method.** "Medicine tests a drug against a sugar pill. Every Skill here is tested against a fake Skill of the same length that fires the same way."
 4. **(1:20) The results.** Leaderboard plus the diagnosis chart. Name one Skill that clearly helped, one that was no better than placebo, and one that worked but rarely fired.
