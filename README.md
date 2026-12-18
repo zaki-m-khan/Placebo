@@ -1,130 +1,102 @@
 # Placebo
 
-**An open-source harness that answers one question: does this Claude Skill actually make the agent better?**
+Placebo is a Claude agent that does the weekly job of a GTM engineer. It watches a list of companies for buying signals, works out which ones are worth acting on, researches them, writes the first message and keeps the CRM clean. A person reads every draft before anything goes out.
 
-[Agent Skills](https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills) let you package instructions, scripts, and resources that Claude loads when a task calls for them. Writing a Skill is easy. Knowing whether it helps, whether it fires at the right time, and whether one version beats another is not. Placebo runs controlled, repeated experiments so those questions get answered with data instead of vibes. The name comes from the method: every Skill is measured against a placebo, the same model on the same tasks with no Skill loaded.
+It's set up for a real pipeline. I run the Lehigh AI Club, which has over 600 members, and the Computer Science and Business Association. We're always looking for companies to sponsor events and host student visits. Placebo watches those companies, and when something changes, like a new internship posting, a new university recruiter or a Lehigh alum who just got promoted, it decides whether that's a reason to reach out and drafts a note that opens with it.
 
----
+## Signals
 
-## What it does
+Good outreach starts with a reason to reach out. Placebo watches for the same kinds of signals Clay does. New job postings, new hires, people changing jobs or getting promoted, and funding or other news. Each watch has a list, a schedule and filters, and every new event lands in one feed.
 
-- Runs **fixed task suites** under three conditions on the same model:
-  - **No Skill** (baseline)
-  - **Skill A**
-  - **Skill B**
-- Repeats every task **k times** and reports **pass^k**, the probability that the agent succeeds on all k attempts, so a Skill that is right sometimes doesn't look as good as one that is right every time.
-- Measures **trigger accuracy**: does the Skill load when it should, and stay out of the way when it shouldn't?
-- Tracks **tokens, wall-clock time, and variance** alongside success.
-- Publishes a **leaderboard** and a **transcript viewer** focused on failed runs, so you can see *why* a Skill lost, not just that it did.
+A signal is only useful if it's fresh and relevant. A new recruiter who started last week is a great reason to write. A job post from five months ago isn't. A round of layoffs is a reason to wait. Placebo scores each signal before it acts, and the message it drafts is built around the signal itself, not a generic opener.
 
----
+Every Monday it writes a digest with the week's signals, what it decided about each one and the drafts waiting for review. You send a draft as written, fix it or throw it out, and Placebo keeps track. How often a draft goes out untouched is the most honest score the agent gets.
 
-## Task suites
+## Why it's called Placebo
 
-Each suite contains tasks with a deterministic grader that checks the end state (a file, a record set, a test run), not the agent's prose.
+Placebo runs on Claude Skills, small packs of instructions that teach Claude how to do a specific job. Anthropic gives away 36 of them for sales work alone. There are five more in this repo, written from what I learned doing outbound at a startup.
 
-| Suite | Example task | Graded on |
-|---|---|---|
-| Spreadsheet fixes | Repair broken formulas and normalize a messy column | Cell values and formulas match the expected workbook |
-| CRM updates | Apply a batch of contact changes under stated rules | Final records match the answer key |
-| Policy-following writing | Draft a customer reply that follows a style and compliance policy | Rubric checks for required and forbidden content |
-| Code edits with tests | Make a change to a small repo | Hidden test suite passes |
+The hard part is knowing which ones actually help. When doctors test a new drug, they compare it to a sugar pill, because people often get better just from believing they took something. Skills have the same problem. Load any Skill and Claude has more to read and more reason to slow down, and sometimes that alone helps.
 
-Every suite also includes **negative tasks**, where the Skill is irrelevant, to measure false triggers.
+So before a Skill goes into the agent, it has to beat a fake one. The fake has the same name style, the same description and the same length, so Claude picks it up just as often. It just doesn't say anything useful. If a real Skill can't beat its fake, it doesn't make the cut.
 
----
+## How a Skill earns its place
 
-## How it works
+Skills are tested in a made-up market where the right answers are known. Every task runs five ways. With no Skill at all. With the fake. With the Skill, letting Claude decide whether to use it. With the Skill forced on every time. And with a rival Skill for the same job.
 
+Comparing those runs tells you something a single score can't. Maybe the Skill is great but Claude rarely opens it, so the description needs work. Maybe Claude opens it every time and does no better than with the fake, so the instructions are the problem. Maybe it's making things worse. Each Skill gets a plain verdict you can act on.
+
+## The practice market
+
+The made-up market is a software category with about 300 companies and 600 people. Each company has a website, a hiring history and news, so the agent has something real to dig through. Hidden inside are the right answers. Some companies are a great fit and some are traps, like a competitor, an existing customer or a company that just had layoffs. Some contacts are duplicates, and plenty of signals are stale or beside the point.
+
+The agent works through a normal week there.
+
+1. Sort the week's signals into reach out now, nurture, note it in the CRM, wait or ignore.
+2. Score 40 accounts against the ideal customer profile and pick LinkedIn or email for each.
+3. Write a one-page brief on the best five, without making anything up.
+4. Draft first messages that follow the outreach rules and open with something true and specific about that account.
+5. Clean the CRM before anything goes out.
+6. Figure out why LinkedIn outreach is underperforming this month.
+
+Every step is checked against the answer key, so no AI judge decides what counts as good. The one exception is how good an email reads, which is voted on blind by people who do this work.
+
+## Using it
+
+```bash
+pip install -e .
+cp .env.example .env                                   # add your Anthropic key
+
+placebo digest --config config/club.yaml                # check signals and draft this week's messages
+placebo review                                          # send, edit or drop each draft
+
+placebo week --market synthetic --arm zaki              # run a full week in the practice market
+placebo trial --task tasks/outbound --k 5               # test Skills against their fakes
+placebo report results/<run_id>                         # see the verdict for each Skill
 ```
-             ┌──────────────┐
- Suite ────▶ │   Runner     │──▶ Condition: none | Skill A | Skill B
-             │  (k trials)  │──▶ Same model, same prompts, same seeds where possible
-             └──────┬───────┘
-                    ▼
-             ┌──────────────┐
-             │   Graders    │──▶ pass/fail per trial, trigger events, tokens, latency
-             └──────┬───────┘
-                    ▼
-             ┌──────────────┐
-             │  Results DB  │──▶ pass^k, trigger precision/recall, cost, variance
-             └──────┬───────┘
-                    ▼
-        Leaderboard + failed-run transcript viewer
-```
 
-1. **Runner** (Python) calls the Claude API with the Skill mounted or absent, executing each task k times per condition.
-2. **Graders** check final artifacts and log whether the Skill was invoked.
-3. **Aggregator** computes per-suite and overall metrics with confidence intervals.
-4. **Viewer** (TypeScript) renders the leaderboard and lets you step through failed transcripts side by side across conditions.
+Your own watch list, profile and rules live in `config/`. Start from the example files there. Anything about a real pipeline stays in `data/personal/` and `config/club.yaml`, which git ignores.
 
----
-
-## Metrics
-
-| Metric | Definition |
-|---|---|
-| Success rate | Fraction of trials that pass the grader |
-| pass^k | Fraction of tasks where all k trials pass |
-| Trigger recall | Skill fired on tasks where it should |
-| Trigger precision | Skill fired only on tasks where it should |
-| Tokens / task | Input + output tokens, mean and spread |
-| Time / task | Wall-clock time per trial |
-| Variance | Spread of success across repeated trials |
-
-### Results
-
-| Suite | Condition | Success | pass^k | Trigger recall | Trigger precision | Tokens | Time |
-|---|---|---|---|---|---|---|---|
-| Spreadsheet fixes | No Skill / A / B | | | | | | |
-| CRM updates | No Skill / A / B | | | | | | |
-| Policy-following writing | No Skill / A / B | | | | | | |
-| Code edits with tests | No Skill / A / B | | | | | | |
-
----
-
-## Findings memo
-
-The repo includes a findings memo (`docs/findings.md`) that summarizes which Skill design choices improve reliability, for example how description wording affects triggering, whether bundling scripts beats prose instructions, and how Skill length trades off against token cost.
-
----
-
-## Repository layout
+## What's in the repo
 
 ```
 placebo/
-├── harness/      # Python runner, graders, aggregation
-├── suites/       # Task suites with graders and negative tasks
-├── skills/       # Skill variants under test (A/B pairs)
-├── viewer/       # TypeScript leaderboard + transcript viewer
-├── docs/         # Methodology and findings memo
+├── src/placebo/
+│   ├── agent/        the Claude Agent SDK loop and its system prompt
+│   ├── tools/        CRM, company lookups, signals, web pages, and an outbox that never sends
+│   ├── market/       the practice market, and the personal one fed by public job boards and news
+│   ├── trials/       the five test arms, the fake Skill maker, and the scoring
+│   ├── grading/      one grader per step, all checked against the answer key
+│   ├── digest.py     the Monday digest
+│   └── cli.py
+├── skills/
+│   ├── zaki/         signal triage, ICP scoring, account research, outbound copy, funnel diagnosis
+│   ├── anthropic/    Anthropic's sales Skills, pinned to one version
+│   ├── placebo/      the fakes
+│   └── neighbours/   everyday Skills installed in every test so Skills compete like they do for real
+├── tasks/            each step of the week, with a right answer and a wrong one the grader must catch
+├── config/           example watch list, ideal customer profile and outreach rules
+├── data/             the generated practice market (your real pipeline stays local)
+├── results/          every test run, kept so the numbers can be checked
+├── scripts/          pin Anthropic's Skills, schedule the weekly digest
+├── viewer/           leaderboard, side by side runs, the digest and the blind email vote
+├── docs/             how testing works, the hypotheses, and the findings memo
 └── tests/
 ```
 
----
+## Where this came from
 
-## Quickstart
+I spent the fall as a founder's associate at Quill, building its outreach CRM and its Clay outbound system. The best lesson was that messages opening with something specific to the person got replies three to four times as often as generic ones. Lessons like that are what a good Skill should hold, and Placebo is where they live now.
 
-```bash
-git clone https://github.com/zaki-m-khan/placebo.git
-cd placebo
+The CRM cleanup step uses a Skill from my other project, which turns a team's own merge rules into a tested Skill.
 
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-export ANTHROPIC_API_KEY=...
+## Built with
 
-# Compare two Skill variants on one suite, 5 trials each
-python -m harness run --suite crm-updates \
-  --skill-a skills/crm-rules-v1 --skill-b skills/crm-rules-v2 --k 5
+The Claude Agent SDK runs the agent, with custom tools for the CRM, company data, signals and the outbox. Job postings come straight from the public Greenhouse, Lever and Ashby job boards. Scoring and stats are in Python, and a small Next.js site shows the leaderboard, the weekly digest and any run side by side with its fake.
 
-# View the leaderboard and failed transcripts
-cd viewer && npm install && npm run dev
-```
+## Credit
 
-## Adding your own Skill or suite
-
-- **Skill:** drop a Skill folder (with its `SKILL.md`) into `skills/` and reference it with `--skill-a` / `--skill-b`.
-- **Suite:** add a folder under `suites/` with task definitions, fixtures, and a grader that checks end state.
+The testing borrows ideas from people who got here first. [agent-skill-eval](https://github.com/tardigrde/agent-skill-eval), Anthropic's [skill-creator](https://github.com/anthropics/skills) and [SkillsBench](https://github.com/benchflow-ai/skillsbench) showed how to test Skills with and without. [tau2-bench](https://github.com/sierra-research/tau2-bench) showed how to measure whether an agent succeeds every time, not just once. The sales Skills come from Anthropic's [knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins), and the signal types follow [Clay's](https://university.clay.com/docs/signals).
 
 ## License
 

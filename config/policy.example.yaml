@@ -1,0 +1,6 @@
+# Outreach policy every draft is checked against
+max_words_email: 120
+max_chars_linkedin: 300
+require_opt_out_line: true
+banned_phrases: ["I hope this finds you well", "quick question", "circle back"]
+no_pricing: true

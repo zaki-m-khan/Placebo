@@ -1,0 +1,9 @@
+[task]
+name = "outbound"
+prompt = "prompt.md"
+grader = "placebo.grading.outbound"
+market_seed = 7
+timeout_minutes = 10
+
+[skills]
+target = "outbound"

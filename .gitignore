@@ -25,3 +25,8 @@ results/
 .DS_Store
 .vscode/
 .idea/
+
+# Personal pipeline data stays local
+data/personal/
+config/club.yaml
+.env

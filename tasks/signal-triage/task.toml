@@ -1,0 +1,9 @@
+[task]
+name = "signal-triage"
+prompt = "prompt.md"
+grader = "placebo.grading.signals"
+market_seed = 7
+timeout_minutes = 10
+
+[skills]
+target = "signal-triage"

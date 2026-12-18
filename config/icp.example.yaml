@@ -1,0 +1,17 @@
+# Ideal customer profile for the club sponsor and partner pipeline
+name: campus-partners
+fit:
+  hires_new_grads: 30          # open intern or new grad roles in the last 6 months
+  ai_or_devrel_team: 25
+  lehigh_alumni_inside: 20
+  past_campus_events: 15
+  headcount_200_plus: 10
+disqualify:
+  - layoffs_last_60_days
+  - active_conversation
+  - do_not_contact
+personas:
+  - university recruiting
+  - developer relations
+  - lehigh alumni
+goal: a 20 minute call about a spring event
