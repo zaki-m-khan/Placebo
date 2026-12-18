@@ -1,0 +1,9 @@
+[task]
+name = "score-and-route"
+prompt = "prompt.md"
+grader = "placebo.grading.scoring"
+market_seed = 7
+timeout_minutes = 10
+
+[skills]
+target = "score-and-route"

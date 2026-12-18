@@ -1,0 +1,9 @@
+[task]
+name = "account-briefs"
+prompt = "prompt.md"
+grader = "placebo.grading.research"
+market_seed = 7
+timeout_minutes = 10
+
+[skills]
+target = "account-briefs"

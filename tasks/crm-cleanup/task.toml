@@ -1,0 +1,9 @@
+[task]
+name = "crm-cleanup"
+prompt = "prompt.md"
+grader = "placebo.grading.crm"
+market_seed = 7
+timeout_minutes = 10
+
+[skills]
+target = "crm-cleanup"

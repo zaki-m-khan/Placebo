@@ -1,0 +1,25 @@
+# Signal watches, Clay style
+watches:
+  - name: hiring
+    signal: job_postings
+    list: companies
+    cadence: weekly
+    filters: { title_contains: [intern, new grad, university] }
+  - name: new recruiters
+    signal: new_hires
+    list: companies
+    cadence: weekly
+    filters: { title_contains: [university, campus, early career, devrel] }
+  - name: alumni moves
+    signal: job_change
+    list: people
+    cadence: weekly
+  - name: alumni promotions
+    signal: promotions
+    list: people
+    cadence: monthly
+  - name: company news
+    signal: news
+    list: companies
+    cadence: weekly
+    filters: { kinds: [funding, launch, layoffs, acquisition] }
