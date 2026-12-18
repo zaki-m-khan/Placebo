@@ -117,7 +117,7 @@ The same agent, Skills and tools run against real data on a small scale. The onl
 
 **Privacy:** personal-mode data never goes in the public repo. The repo gets the code, an anonymised digest example, and aggregate numbers only.
 
-Which real pipeline to run it on is Zaki's call (see the question in the thread). Candidates: Lehigh AI Club and CSB sponsor and partner outreach, or his own new-grad job search.
+**Chosen pipeline: Lehigh AI Club and CSB sponsor and partner outreach.** The list is 30–50 companies that could sponsor events, host a CSB to NYC visit or partner on workshops: past partners like Spotify, AWS and IBM, plus AI companies hiring new grads. The ICP is companies with campus or early-career hiring and an AI or developer-relations team. Personas are university recruiting, developer relations, and Lehigh alumni at the company. Signals that matter: new-grad or intern job postings, new university-relations or devrel hires, an alumni contact changing jobs or getting promoted, and funding or launch news. The outreach goal is a 20-minute call about a spring event.
 
 ---
 
@@ -240,7 +240,7 @@ Mergewise's Skill is needed by day 5. Until then, a stand-in Skill is used.
 
 **Placebo: GTM agent + Skill trials | Claude Agent SDK, MCP, Python, Next.js**
 - Built a Claude Agent SDK agent that runs a GTM engineer's weekly loop (ICP scoring, account research, outbound, CRM hygiene, funnel diagnosis) on a synthetic B2B market with [N] graded tasks
-- Run it weekly on my own [club partnership / job search] pipeline with Clay-style signals (job postings, new hires, job changes, news); [N] signals acted on, [X]% of drafts sent without edits, [Y] meetings booked
+- Run it weekly on the Lehigh AI Club and CSB sponsor pipeline with Clay-style signals (job postings, new hires, job changes, news); [N] signals acted on, [X]% of drafts sent without edits, [Y] meetings booked
 - Ran placebo-controlled trials on [M] Skills, including Anthropic's sales plugin; found [X] no better than a length-matched sham, and Skills built from real GTM lessons cut policy violations [Y]% and raised signal-cited openers [Z] points
 
 ---
